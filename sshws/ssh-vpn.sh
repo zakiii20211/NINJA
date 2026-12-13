@@ -15,7 +15,7 @@ ver=$VERSION_ID
 
 # // Domain
 domain=$(cat /root/domain)
-websc=https://raw.githubusercontent.com/zakiii20211/DATA/main
+websc=https://raw.githubusercontent.com/JinGGoVPN/DATA/main
 
 # // detail nama perusahaan
 country=MY
@@ -114,7 +114,7 @@ apt install iftop -y
 echo "clear" >> .profile
 echo "menu" >> .profile
 
-# // set time GMT +8 Malaysia
+# // set time GMT +7
 ln -fs /usr/share/zoneinfo/Asia/Kuala_Lumpur /etc/localtime
 date
 
@@ -320,21 +320,12 @@ wget -O nf "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/nf.sh"
 wget -O mdns "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/mdns.sh"
 wget -O status "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/status.sh"
 wget -O update "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/update.sh"
-wget -O delexp "https://raw.githubusercontent.com/zakiii20211/NINJA/main/xray/delexp.sh"
-
-
 # menu
 wget -O menu "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/menu.sh"
 wget -O mwarp "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/mwarp.sh"
-
-
 # // xpired
 wget -O clear-log "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/clear-log.sh"
 wget -O clearcache "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/clearcache.sh"
-
-#bot
-wget -O testFilesh.bot-noti "https://raw.githubusercontent.com/zakiii20211/NINJA/main/testFilesh.bot-noti.sh"
-
 
 chmod +x mssh
 chmod +x delete
@@ -346,14 +337,11 @@ chmod +x info
 chmod +x nf
 chmod +x mdns
 chmod +x status
-chmod +x delexp
 chmod +x update
 chmod +x menu
 chmod +x mwarp
-
 chmod +x clear-log
 chmod +x clearcache
-chmod +x testFilesh.bot-noti
 
 
 cd
@@ -365,9 +353,7 @@ echo "0 */08 * * * root /usr/local/bin/clear-log # clear log every 8 hours" >> /
 echo "0 */08 * * * root /usr/local/bin/clearcache  # clear cache every 1hours daily" >> /etc/crontab
 echo "0 8 * * * root /usr/local/bin/delete # delete expired user" >> /etc/crontab
 echo "0 0 * * * root /usr/local/bin/delexp # delete expired user" >> /etc/crontab
-echo "0 5 * * * root /usr/local/bin/autobackup # autobackup" >> /etc/crontab
 echo "0 5 * * * root reboot" >> /etc/crontab
-echo "0 12 * * * /bin/bash /root/bot-noti.sh --check
 
 
 # // remove unnecessary files
