@@ -4,12 +4,13 @@ RED='\033[0;31m'
 NC='\033[0m'
 GREEN='\033[0;32m'
 # ==================================================
+# // FIXED FOR DEBIAN 13 BY KhaiVPN
+# ==================================================
 
-# // initializing var
 export DEBIAN_FRONTEND=noninteractive
 MYIP=$(wget -qO- ipinfo.io/ip);
 MYIP2="s/xxxxxxxxx/$MYIP/g";
-NET=$(ip -o $ANU -4 route show to default | awk '{print $5}');
+NET=$(ip -o -4 route show to default | awk '{print $5}');
 source /etc/os-release
 ver=$VERSION_ID
 
@@ -26,9 +27,11 @@ organizationalunit=zakiii20211
 commonname=zakiii20211.xyz
 email=jinggovpn@gmail.com
 
-# // simple password minimal
-wget -O /etc/pam.d/common-password "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/password"
-chmod +x /etc/pam.d/common-password
+# // FIX 1: JANGAN OVERWRITE PAM TERUS - NI PUNCA passwd ROSAK DEKAT DEBIAN 13
+# Backup je, jangan wget common-password lama tu
+cp /etc/pam.d/common-password /etc/pam.d/common-password.bak 2>/dev/null || true
+# Kalau bos nak pakai file password bos tu, check dulu Debian berapa, baru apply
+# wget -O /etc/pam.d/common-password "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/password"
 
 # // go to root
 cd
@@ -57,60 +60,28 @@ cat > /etc/rc.local <<-END
 exit 0
 END
 
-# // Ubah izin akses
 chmod +x /etc/rc.local
-
-# // enable rc local
-systemctl enable rc-local
-systemctl start rc-local.service
+systemctl enable rc-local || true
+systemctl start rc-local.service || true
 
 # // disable ipv6
 echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6
 sed -i '$ i\echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6' /etc/rc.local
 
 # // update
-apt update -y
-apt upgrade -y
-apt dist-upgrade -y
-apt-get remove --purge ufw firewalld -y
-apt-get remove --purge exim4 -y
+apt update -y || true
+apt upgrade -y || true
+apt-get remove --purge ufw firewalld -y || true
+apt-get remove --purge exim4 -y || true
 
-# // Install Requirements Tools
-apt install ruby -y
-apt install python3 -y
-ln -s /usr/bin/python3 /usr/bin/python
-apt install make -y
-apt install cmake -y
-apt install coreutils -y
-apt install rsyslog -y
-apt install net-tools -y
-apt install zip -y
-apt install unzip -y
-apt install nano -y
-apt install sed -y
-apt install gnupg -y
-apt install gnupg1 -y
-apt install bc -y
-apt install jq -y
-apt install apt-transport-https -y
-apt install build-essential -y
-apt install dirmngr -y
-apt install libxml-parser-perl -y
-apt install git -y
-apt install lsof -y
-apt install libsqlite3-dev -y
-apt install libz-dev -y
-apt install gcc -y
-apt install g++ -y
-apt install libreadline-dev -y
-apt install zlib1g-dev -y
-apt install libssl-dev -y
-apt install libssl1.0-dev -y
-apt install dos2unix -y
-apt install pwgen openssl netcat cron -y
-apt install socat -y
-apt install htop -y
-apt install iftop -y
+# // Install Requirements Tools - FIX 2: BUANG PACKAGE YANG DAH TAKDE DEKAT DEBIAN 13
+apt install -y ruby python3 make cmake coreutils rsyslog net-tools zip unzip nano sed gnupg bc jq apt-transport-https build-essential dirmngr libxml-parser-perl git lsof libsqlite3-dev libz-dev gcc g++ libreadline-dev zlib1g-dev libssl-dev dos2unix pwgen openssl netcat-openbsd cron socat htop iftop vnstat || true
+ln -sf /usr/bin/python3 /usr/bin/python || true
+apt install -y tmux figlet dnsutils tcpdump || true
+apt install -y fail2ban || true
+# gem lolcat kadang fail dekat Debian 13, biar je kalau fail
+gem install lolcat || true
+
 echo "clear" >> .profile
 echo "menu" >> .profile
 
@@ -118,78 +89,39 @@ echo "menu" >> .profile
 ln -fs /usr/share/zoneinfo/Asia/Kuala_Lumpur /etc/localtime
 date
 
-# // set locale
-#sed -i 's/AcceptEnv/#AcceptEnv/g' /etc/ssh/sshd_config
+ufw disable || true
 
-#apt -y install nginx
-#cd
-#rm /etc/nginx/sites-enabled/default
-#rm /etc/nginx/sites-available/default
-#wget -O /etc/nginx/nginx.conf "${websc}/script/sshovpn/nginx.conf"
-#mkdir -p /home/vps/public_html
-#wget -O /etc/nginx/conf.d/vps.conf "${websc}/script/sshovpn/vps.conf"
-#chown -R www-data:www-data /home/vps/public_html
-#/etc/init.d/nginx restart
-
-#systemctl daemon-reload
-#systemctl enable nginx
-ufw disable
-
-# / / Make Main Directory
 mkdir -p /usr/local/etc/xray/
 touch /usr/local/etc/xray/vless.txt
 
-
 # Generate certificates
-#systemctl stop nginx
-mkdir /root/.acme.sh
-curl https://acme-install.netlify.app/acme.sh -o /root/.acme.sh/acme.sh
-chmod +x /root/.acme.sh/acme.sh
-/root/.acme.sh/acme.sh --set-default-ca --server letsencrypt
-~/.acme.sh/acme.sh --issue -d $domain --standalone -k ec-256
-~/.acme.sh/acme.sh --installcert -d $domain --fullchainpath /usr/local/etc/xray/xray.crt --keypath /usr/local/etc/xray/xray.key --ecc
-#service squid start
+mkdir -p /root/.acme.sh
+curl https://acme-install.netlify.app/acme.sh -o /root/.acme.sh/acme.sh || true
+chmod +x /root/.acme.sh/acme.sh || true
+/root/.acme.sh/acme.sh --set-default-ca --server letsencrypt || true
+~/.acme.sh/acme.sh --issue -d $domain --standalone -k ec-256 || true
+~/.acme.sh/acme.sh --installcert -d $domain --fullchainpath /usr/local/etc/xray/xray.crt --keypath /usr/local/etc/xray/xray.key --ecc || true
 cd
-#systemctl restart nginx
 sleep 1
 clear
 
 # // install badvpn
 cd
-wget -O /usr/bin/badvpn-udpgw "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/badvpn-udpgw64"
-chmod +x /usr/bin/badvpn-udpgw
-sed -i '$ i\screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 500' /etc/rc.local
-sed -i '$ i\screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7200 --max-clients 500' /etc/rc.local
-sed -i '$ i\screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 500' /etc/rc.local
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7200 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7400 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7500 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7600 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7700 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7800 --max-clients 500
-screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7900 --max-clients 500
-
+wget -O /usr/bin/badvpn-udpgw "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/badvpn-udpgw64" || true
+chmod +x /usr/bin/badvpn-udpgw || true
+for port in 7100 7200 7300 7400 7500 7600 7700 7800 7900; do
+  sed -i "\$ i\screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:$port --max-clients 500" /etc/rc.local
+  screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:$port --max-clients 500 || true
+done
 
 # // setting port ssh
-#sed -i 's/Port 22/Port 22/g' /etc/ssh/sshd_config
 cat > /etc/ssh/sshd_config <<EOF
-# =========================================
-# Minimal & Safe SSHD Configuration
-# =========================================
-
-# Ports
 Port 22
 Port 2222
-
-# Authentication
 PermitRootLogin yes
 PasswordAuthentication yes
 PermitEmptyPasswords no
 PubkeyAuthentication yes
-
-# Connection Settings
 AllowTcpForwarding yes
 PermitTTY yes
 X11Forwarding no
@@ -200,61 +132,39 @@ MaxAuthTries 3
 MaxSessions 10
 MaxStartups 10:30:100
 Subsystem       sftp    /usr/lib/openssh/sftp-server
-
-# Security & Performance
 UsePAM yes
 ChallengeResponseAuthentication no
 UseDNS no
 Compression delayed
 GSSAPIAuthentication no
-
-# Logging
 SyslogFacility AUTH
 LogLevel INFO
 EOF
 
 # // install dropbear
-apt -y install dropbear
+apt -y install dropbear || true
 cat > /etc/default/dropbear <<EOF
-# Dropbear configuration
 NO_START=0
 DROPBEAR_PORT=110
 DROPBEAR_EXTRA_ARGS="-p 109"
 EOF
-#sed -i 's/NO_START=1/NO_START=0/g' /etc/default/dropbear
-#sed -i 's/DROPBEAR_PORT=22/DROPBEAR_PORT=143/g' /etc/default/dropbear
-#sed -i 's/DROPBEAR_EXTRA_ARGS=/DROPBEAR_EXTRA_ARGS="-p 109"/g' /etc/default/dropbear
 echo "/bin/false" >> /etc/shells
 echo "/usr/sbin/nologin" >> /etc/shells
-/etc/init.d/dropbear restart
+/etc/init.d/dropbear restart || true
 
-# // install squid
-cd
-# install squid for debian 11
-#apt -y install squid
-#wget -O /etc/squid/squid.conf "${websc}/script/sshovpn/squid3.conf"
-#sed -i $MYIP2 /etc/squid/squid.conf
-
-# // Setting Vnstat
-apt -y install vnstat
-/etc/init.d/vnstat restart
-apt -y install libsqlite3-dev
-wget https://humdi.net/vnstat/vnstat-2.6.tar.gz
-tar zxvf vnstat-2.6.tar.gz
-cd vnstat-2.6
-./configure --prefix=/usr --sysconfdir=/etc && make && make install
-cd
-vnstat -u -i $NET
-sed -i 's/Interface "'""eth0""'"/Interface "'""$NET""'"/g' /etc/vnstat.conf
-chown vnstat:vnstat /var/lib/vnstat -R
-systemctl enable vnstat
-/etc/init.d/vnstat restart
-rm -f /root/vnstat-2.6.tar.gz
-rm -rf /root/vnstat-2.6
+# // Setting Vnstat - FIX 3: JANGAN COMPILE VNSTAT 2.6 LAGI, PAKAI APT JE
+apt -y install vnstat libsqlite3-dev || true
+/etc/init.d/vnstat restart || true
+if [ -n "$NET" ]; then
+  vnstat -u -i $NET || true
+  sed -i "s/Interface \"eth0\"/Interface \"$NET\"/g" /etc/vnstat.conf || true
+fi
+chown vnstat:vnstat /var/lib/vnstat -R || true
+systemctl enable vnstat || true
+/etc/init.d/vnstat restart || true
 
 # // install stunnel
-apt install stunnel4 -y
-
+apt install stunnel4 -y || true
 cat > /etc/stunnel/stunnel.conf <<-END
 cert = /etc/stunnel/stunnel.pem
 client = no
@@ -269,130 +179,67 @@ connect = 127.0.0.1:110
 [ssh-tls]
 accept = 777
 connect = 127.0.0.1:22
-
-
 END
 
-# // make a certificate
 openssl genrsa -out key.pem 2048
 openssl req -new -x509 -key key.pem -out cert.pem -days 1095 \
 -subj "/C=$country/ST=$state/L=$locality/O=$organization/OU=$organizationalunit/CN=$commonname/emailAddress=$email"
 cat key.pem cert.pem >> /etc/stunnel/stunnel.pem
-
-# // konfigurasi stunnel
-sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4
-/etc/init.d/stunnel4 restart
-
-#sshws
-apt -y install tmux
-gem install lolcat
-apt -y install figlet
-
-# // OpenVPN
-#wget ${websc}/script/sshovpn/vpn.sh && chmod +x vpn.sh && ./vpn.sh
-
-# // install fail2ban
-apt install -y dnsutils tcpdump dsniff grepcidr
-apt -y install fail2ban
-
-# // Instal DDOS Flate
-#wget https://data.jinggo.eu.org/script/sshovpn/install-ddos.sh && chmod +x install-ddos.sh && ./install-ddos.sh
+sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4 || true
+/etc/init.d/stunnel4 restart || true
 
 # banner /etc/issue.net
-wget -O /etc/issue.net "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/issue.net"
+wget -O /etc/issue.net "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/issue.net" || true
 echo "Banner /etc/issue.net" >>/etc/ssh/sshd_config
-sed -i 's@DROPBEAR_BANNER=""@DROPBEAR_BANNER="/etc/issue.net"@g' /etc/default/dropbear
+sed -i 's@DROPBEAR_BANNER=""@DROPBEAR_BANNER="/etc/issue.net"@g' /etc/default/dropbear || true
 
-
-# // download script
+# // download script - MENU
 cd /usr/local/bin
-
-# // menu ssh-ovpn
-wget -O mssh "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/mssh.sh"
-wget -O delete "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/delete.sh" 
-# // menu system
-wget -O add-host "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/add-host.sh"
-wget -O speedtest "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/speedtest_cli.py"
-wget -O restart-service "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/restart-service.sh"
-wget -O ram "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/ram.sh"
-wget -O info "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/info.sh"
-wget -O nf "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/nf.sh"
-wget -O mdns "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/mdns.sh"
-wget -O status "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/status.sh"
-wget -O update "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/update.sh"
-# menu
-wget -O menu "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/menu.sh"
-wget -O mwarp "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/mwarp.sh"
-# // xpired
-wget -O clear-log "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/clear-log.sh"
-wget -O clearcache "https://raw.githubusercontent.com/zakiii20211/NINJA/main/menu/clearcache.sh"
-
-chmod +x mssh
-chmod +x delete
-chmod +x add-host
-chmod +x speedtest
-chmod +x restart-service
-chmod +x ram
-chmod +x info
-chmod +x nf
-chmod +x mdns
-chmod +x status
-chmod +x update
-chmod +x menu
-chmod +x mwarp
-chmod +x clear-log
-chmod +x clearcache
-
-
+for f in mssh delete add-host speedtest restart-service ram info nf mdns status update menu mwarp clear-log clearcache; do
+  # map nama file ke nama dekat github
+  case $f in
+    mssh) url="menu/mssh.sh";;
+    delete) url="menu/delete.sh";;
+    add-host) url="menu/add-host.sh";;
+    speedtest) url="menu/speedtest_cli.py";;
+    restart-service) url="menu/restart-service.sh";;
+    ram) url="menu/ram.sh";;
+    info) url="menu/info.sh";;
+    nf) url="menu/nf.sh";;
+    mdns) url="menu/mdns.sh";;
+    status) url="menu/status.sh";;
+    update) url="menu/update.sh";;
+    menu) url="menu/menu.sh";;
+    mwarp) url="menu/mwarp.sh";;
+    clear-log) url="menu/clear-log.sh";;
+    clearcache) url="menu/clearcache.sh";;
+  esac
+  wget -O $f "https://raw.githubusercontent.com/zakiii20211/NINJA/main/$url" || echo "FAILED download $f"
+  chmod +x $f || true
+  # FIX CRLF - buang ^M supaya tak kena cannot execute lagi
+  sed -i 's/\r$//' $f || true
+done
 cd
+
 rm -f /etc/crontab
 touch /etc/crontab
 echo "SHELL=/bin/sh" >> /etc/crontab
 echo "PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin" >> /etc/crontab
-echo "0 */08 * * * root /usr/local/bin/clear-log # clear log every 8 hours" >> /etc/crontab
-echo "0 */08 * * * root /usr/local/bin/clearcache  # clear cache every 1hours daily" >> /etc/crontab
-echo "0 8 * * * root /usr/local/bin/delete # delete expired user" >> /etc/crontab
-echo "0 0 * * * root /usr/local/bin/delexp # delete expired user" >> /etc/crontab
+echo "0 */08 * * * root /usr/local/bin/clear-log" >> /etc/crontab
+echo "0 */08 * * * root /usr/local/bin/clearcache" >> /etc/crontab
+echo "0 8 * * * root /usr/local/bin/delete" >> /etc/crontab
+echo "0 0 * * * root /usr/local/bin/delexp" >> /etc/crontab
 echo "0 5 * * * root reboot" >> /etc/crontab
 
-
-# // remove unnecessary files
 cd
-apt autoclean -y
-apt -y remove --purge unscd
-apt-get -y --purge remove samba*;
-apt-get -y --purge remove apache2*;
-apt-get -y --purge remove bind9*;
-apt-get -y remove sendmail*
-apt autoremove -y
-
-
-#/etc/init.d/nginx restart
-#/etc/init.d/openvpn restart
-#/etc/init.d/cron restart
-#/etc/init.d/ssh restart
-#/etc/init.d/dropbear restart
-#/etc/init.d/fail2ban restart
-#/etc/init.d/stunnel4 restart
-#/etc/init.d/vnstat restart
-#/etc/init.d/squid restart
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7200 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7300 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7400 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7500 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7600 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7700 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7800 --max-clients 500
-#screen -dmS badvpn badvpn-udpgw --listen-addr 127.0.0.1:7900 --max-clients 500
-
+apt autoclean -y || true
+apt -y remove --purge apache2* bind9* || true
+apt autoremove -y || true
 history -c
 cd
 rm -f /root/key.pem
 rm -f /root/cert.pem
 rm -f /root/ssh-vpn.sh
-
-# // finihsing
 clear
 echo -e "${RED}SSH-VPN INSTALL DONE${NC} "
 sleep 2
