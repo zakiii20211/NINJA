@@ -115,7 +115,7 @@ echo -e "============================================="
 echo -e " ${green} INSTALLING SSH ${NC}"
 echo -e "============================================="
 sleep 2
-wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/sshws/ssh-vpn.sh && chmod +x ssh-vpn.sh && ./ssh-vpn.sh
+rm -f ssh-vpn.sh && wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/sshws/ssh-vpn.sh && chmod +x ssh-vpn.sh && sed -i -e 's/\r$//' ssh-vpn.sh && ./ssh-vpn.sh
 # === CHECK SSH-VPN - TAMBAH BARU ===
 if [ ! -f /usr/local/bin/menu ]; then
   echo "SSH-VPN GAGAL! file menu tak jumpa"
@@ -139,7 +139,7 @@ echo -e "============================================="
 echo -e " ${green} INSTALLING XRAY${NC} "
 echo -e "============================================="
 sleep 2
-wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/xray/install-xray.sh && chmod +x install-xray.sh && ./install-xray.sh
+rm -f ssh-vpn.sh && wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/xray/install-xray.sh && chmod +x install-xray.sh && sed -i -e 's/\r$//' install-xray.sh && ./install-xray.sh
 # === CHECK XRAY CORE + CERT - TAMBAH BARU ===
 /usr/local/bin/xray version || { echo "XRAY CORE GAGAL! binary TRAP / tak install"; exit 1; }
 if [ ! -s /usr/local/etc/xray/xray.crt ]; then
