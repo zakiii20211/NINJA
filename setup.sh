@@ -116,6 +116,12 @@ echo -e " ${green} INSTALLING SSH ${NC}"
 echo -e "============================================="
 sleep 2
 wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/sshws/ssh-vpn.sh && chmod +x ssh-vpn.sh && ./ssh-vpn.sh
+# === CHECK SSH-VPN - TAMBAH BARU ===
+if [ ! -f /usr/local/bin/menu ]; then
+  echo "SSH-VPN GAGAL! file menu tak jumpa"
+  exit 1
+fi
+echo "SSH-VPN OK"
 sleep 2
 clear
 
@@ -124,10 +130,9 @@ echo -e "============================================="
 echo -e " ${green} INSTALLING SSH WS  ${NC}"
 echo -e "============================================="
 sleep 2
-wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/sshws/install_ws_http.sh && chmod +x install_ws_http.sh  
+#wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/sshws/install_ws_http.sh && chmod +x install_ws_http.sh  
 sleep 2
 clear
-
 
 #install Xray
 echo -e "============================================="
@@ -135,6 +140,21 @@ echo -e " ${green} INSTALLING XRAY${NC} "
 echo -e "============================================="
 sleep 2
 wget https://raw.githubusercontent.com/zakiii20211/NINJA/main/xray/install-xray.sh && chmod +x install-xray.sh && ./install-xray.sh
+# === CHECK XRAY CORE + CERT - TAMBAH BARU ===
+/usr/local/bin/xray version || { echo "XRAY CORE GAGAL! binary TRAP / tak install"; exit 1; }
+if [ ! -s /usr/local/etc/xray/xray.crt ]; then
+  echo "CERT GAGAL! xray.crt kosong / takde"
+  exit 1
+fi
+if [ ! -s /usr/local/etc/xray/xray.key ]; then
+  echo "CERT GAGAL! xray.key kosong / takde"
+  exit 1
+fi
+echo "XRAY CORE + CERT OK"
+ls -lh /usr/local/etc/xray/xray.crt /usr/local/etc/xray/xray.key
+systemctl restart xray xray@none 2>/dev/null; true
+systemctl is-active xray || { echo "XRAY SERVICE GAGAL!"; exit 1; }
+echo "XRAY SERVICE OK"
 sleep 2
 #bash <(wget -qO- https://raw.githubusercontent.com/zakiii20211/NINJA/main/sshws/install_ws_http.sh)
 sleep 2
@@ -167,8 +187,6 @@ clear
 rm -f /root/ssh-vpn.sh
 rm -f /root/install-xray.sh
 rm -f /root/websocket.sh
-
-
 
 clear
 echo " "
